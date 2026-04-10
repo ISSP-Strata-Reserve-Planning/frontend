@@ -181,11 +181,27 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const signIn = useCallback(async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
-    return { error };
+
+    if (error) return { error };
+
+    if (data.user) {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('id')
+        .eq('id', data.user.id)
+        .single();
+
+      if (!profile) {
+        await supabase.auth.signOut();
+        return { error: new Error('Invalid login credentials') as unknown as import('@supabase/supabase-js').AuthError };
+      }
+    }
+
+    return { error: null };
   }, []);
 
   const signOut = useCallback(async () => {
