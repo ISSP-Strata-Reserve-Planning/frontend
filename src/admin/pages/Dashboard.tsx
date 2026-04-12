@@ -158,6 +158,11 @@ export const Dashboard = () => {
     [fileNumbers],
   );
 
+  const draftRequests = useMemo(
+    () => activeRequests.filter((fileNumber) => fileNumber.status === 'Draft'),
+    [activeRequests],
+  );
+
   const activeStrataCount = useMemo(
     () => stratas.filter((strata) => (strata._count?.fileNumbers ?? 0) > 0).length,
     [stratas],
@@ -437,13 +442,13 @@ export const Dashboard = () => {
         <div className={`stats-row${isInspector ? ' stats-row--inspector' : ''}`}>
           {isAdminOrAssistant && (
             <div className="stat-card stat-card--info">
-              <span className="stat-number">{activeRequests.length}</span>
-              <span className="stat-label">Active Requests</span>
+              <span className="stat-number">{draftRequests.length}</span>
+              <span className="stat-label">Pending Client Submissions</span>
             </div>
           )}
 
           <div className="stat-card stat-card--warning">
-            <span className="stat-number">{isInspector ? appointmentRequests.length : propertyRequests.length}</span>
+            <span className="stat-number">{isInspector ? appointmentRequests.length : urgentCards.length}</span>
             <span className="stat-label">{isInspector ? 'Pending Appointment Requests' : 'Pending Approvals'}</span>
           </div>
 
